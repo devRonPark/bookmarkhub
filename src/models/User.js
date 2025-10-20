@@ -1,8 +1,9 @@
 const { DataTypes } = require('sequelize');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { generateToken } = require('../utils/jwt');
 
-module.exports = (sequelize) => {
+module.exports = sequelize => {
   const User = sequelize.define(
     'User',
     {
@@ -41,7 +42,7 @@ module.exports = (sequelize) => {
     }
   );
 
-  User.associate = (models) => {
+  User.associate = models => {
     User.hasMany(models.Bookmark, {
       foreignKey: 'userId',
       as: 'bookmarks',
@@ -63,7 +64,7 @@ module.exports = (sequelize) => {
    * Hash password before creating user
    * @reference PRD 2.1 - Password hashing with bcrypt (salt rounds: 10)
    */
-  User.beforeCreate(async (user) => {
+  User.beforeCreate(async user => {
     if (user.password) {
       const salt = await bcrypt.genSalt(10);
       user.password = await bcrypt.hash(user.password, salt);
@@ -74,7 +75,7 @@ module.exports = (sequelize) => {
    * Hash password before updating user
    * @reference PRD 2.1 - Password hashing with bcrypt
    */
-  User.beforeUpdate(async (user) => {
+  User.beforeUpdate(async user => {
     if (user.changed('password')) {
       const salt = await bcrypt.genSalt(10);
       user.password = await bcrypt.hash(user.password, salt);
@@ -87,16 +88,22 @@ module.exports = (sequelize) => {
    * @param {string} password - Plain text password to validate
    * @returns {Object} - { valid: boolean, message: string }
    */
-  User.prototype.validatePasswordStrength = function(password) {
+  User.prototype.validatePasswordStrength = function (password) {
     if (!password || password.length < 8) {
-      return { valid: false, message: 'Password must be at least 8 characters long' };
+      return {
+        valid: false,
+        message: 'Password must be at least 8 characters long',
+      };
     }
 
     const hasLetter = /[a-zA-Z]/.test(password);
     const hasNumber = /\d/.test(password);
 
     if (!hasLetter || !hasNumber) {
-      return { valid: false, message: 'Password must contain both letters and numbers' };
+      return {
+        valid: false,
+        message: 'Password must contain both letters and numbers',
+      };
     }
 
     return { valid: true, message: 'Password is valid' };
@@ -108,7 +115,7 @@ module.exports = (sequelize) => {
    * @param {string} candidatePassword - Plain text password to compare
    * @returns {Promise<boolean>} - True if password matches
    */
-  User.prototype.comparePassword = async function(candidatePassword) {
+  User.prototype.comparePassword = async function (candidatePassword) {
     return await bcrypt.compare(candidatePassword, this.password);
   };
 
@@ -117,16 +124,8 @@ module.exports = (sequelize) => {
    * @reference PRD 2.1 - JWT token generation with 7-day expiry
    * @returns {string} - JWT token
    */
-  User.prototype.generateAuthToken = function() {
-    const payload = {
-      id: this.id,
-      email: this.email,
-    };
-
-    const secret = process.env.JWT_SECRET || 'default-secret-change-in-production';
-    const expiresIn = process.env.JWT_EXPIRY || '7d';
-
-    return jwt.sign(payload, secret, { expiresIn });
+  User.prototype.generateAuthToken = function () {
+    return generateToken(this);
   };
 
   /**
@@ -134,8 +133,8 @@ module.exports = (sequelize) => {
    * @reference PRD 2.1 - Secure user data serialization
    * @returns {Object} - User object without sensitive fields
    */
-  User.prototype.toSafeObject = function() {
-    const { password, ...userWithoutPassword } = this.toJSON();
+  User.prototype.toSafeObject = function () {
+    const { _, ...userWithoutPassword } = this.toJSON();
     return userWithoutPassword;
   };
 
@@ -145,7 +144,7 @@ module.exports = (sequelize) => {
    * @param {string} email - User email address
    * @returns {Promise<User|null>} - User instance or null
    */
-  User.findByEmail = async function(email) {
+  User.findByEmail = async function (email) {
     return await this.findOne({ where: { email } });
   };
 
@@ -156,7 +155,7 @@ module.exports = (sequelize) => {
    * @param {string} password - Plain text password
    * @returns {Promise<User|null>} - User instance if authenticated, null otherwise
    */
-  User.authenticate = async function(email, password) {
+  User.authenticate = async function (email, password) {
     const user = await this.findByEmail(email);
     if (!user) {
       return null;

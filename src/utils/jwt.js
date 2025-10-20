@@ -5,7 +5,11 @@ const jwt = require('jsonwebtoken');
  * @reference PRD 5.2 - JWT secret managed via environment variables
  */
 const getJwtSecret = () => {
-  return process.env.JWT_SECRET || 'default-secret-change-in-production';
+  const secret = process.env.JWT_SECRET;
+  if (!secret && process.env.NODE_ENV == 'production') {
+    throw new Error('JWT_SECRET must be set in production environment');
+  }
+  return secret || 'default-secret-change-in-production';
 };
 
 /**

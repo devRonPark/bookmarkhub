@@ -12,12 +12,14 @@ function getDatabase() {
     return db;
   }
 
-  const dbPath = process.env.DB_PATH || path.join(__dirname, '../../database/bookmarkhub.db');
+  const dbPath =
+    process.env.DB_PATH ||
+    path.join(__dirname, '../../database/bookmarkhub.db');
 
   // Use :memory: for tests or create file-based database
   const dbLocation = dbPath === ':memory:' ? ':memory:' : dbPath;
 
-  db = new sqlite3.Database(dbLocation, (err) => {
+  db = new sqlite3.Database(dbLocation, async err => {
     if (err) {
       console.error('Error opening database:', err.message);
       throw err;
@@ -26,7 +28,11 @@ function getDatabase() {
   });
 
   // Enable foreign keys
-  db.run('PRAGMA foreign_keys = ON');
+  db.run('PRAGMA foreign_keys = ON', pragmaErr => {
+    if (pragmaErr) {
+      console.error('Error enabling foreign keys:', pragmaErr.message);
+    }
+  });
 
   return db;
 }
@@ -36,7 +42,7 @@ function getDatabase() {
  */
 function closeDatabase() {
   if (db) {
-    db.close((err) => {
+    db.close(err => {
       if (err) {
         console.error('Error closing database:', err.message);
       } else {

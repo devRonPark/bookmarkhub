@@ -33,6 +33,10 @@ function error(res, message, statusCode = 500) {
  * @param {number} total - Total items count
  */
 function paginated(res, items, page, limit, total) {
+  if (limit <= 0) {
+    limit = 10; // 기본값으로 폴백
+  }
+
   const totalPages = Math.ceil(total / limit);
 
   res.status(200).json({
