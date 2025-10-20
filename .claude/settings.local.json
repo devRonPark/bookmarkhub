@@ -1,10 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git checkout -b feature/jwt-auth)",
-      "Bash(git init)",
-      "Bash(npm test -- tests/integration/auth.test.js)",
-      "Bash(npm test -- tests/integration/auth.test.js --verbose)"
+      "Bash(git add src/routes/ src/controllers/ src/middleware/ src/utils/ tests/ .github/)",
+      "Bash(git add .claude/settings.local.json)",
+      "Bash(git add .)"
     ],
     "deny": [],
     "ask": []
