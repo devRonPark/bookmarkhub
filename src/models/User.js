@@ -134,7 +134,8 @@ module.exports = sequelize => {
    * @returns {Object} - User object without sensitive fields
    */
   User.prototype.toSafeObject = function () {
-    const { _, ...userWithoutPassword } = this.toJSON();
+    // eslint-disable-next-line no-unused-vars
+    const { password, ...userWithoutPassword } = this.toJSON();
     return userWithoutPassword;
   };
 

@@ -102,7 +102,7 @@ const swaggerOptions = {
       },
       {
         name: 'Bookmarks',
-        description: 'Bookmark management endpoints (Coming soon)',
+        description: 'Bookmark management endpoints - Create, read, update, and delete bookmarks',
       },
       {
         name: 'Categories',

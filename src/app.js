@@ -42,7 +42,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
 
 // API Routes
 app.use('/api/auth', require('./routes/auth'));
-// app.use('/api/bookmarks', require('./routes/bookmark.routes'));
+app.use('/api/bookmarks', require('./routes/bookmark'));
 // app.use('/api/categories', require('./routes/category.routes'));
 // app.use('/api/tags', require('./routes/tag.routes'));
 
